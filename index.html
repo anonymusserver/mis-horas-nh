@@ -672,7 +672,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  if(a==='close')closeSheet();
  if(a==='ndel')openSheet(`<h2>¿Quitar esta nómina?</h2><p class="muted">Solo se borra de la app; tu PDF sigue donde lo tengas.</p><div class="row"><button class="danger sp" data-act="ndelok" data-id="${esc(b.dataset.id)}">Quitar</button><button data-act="close">Cancelar</button></div>`);
  if(a==='ndelok'){S.nominas=S.nominas.filter(x=>x.id!==b.dataset.id);save();closeSheet();render()}
- if(a==='export'){const data=JSON.stringify(S,null,1);const name=`horas-ivana-${today()}.json`;if(window.AndroidApp){AndroidApp.compartir(name,JSON.stringify(S));toast('Elige dónde guardar la copia');return}
+ if(a==='export'){const data=JSON.stringify(S,null,1);const name=`mis-horas-${today()}.json`;if(window.AndroidApp){AndroidApp.compartir(name,JSON.stringify(S));toast('Elige dónde guardar la copia');return}
   if(dl){try{await dl.save({filename:name,data});toast('Copia descargada')}catch(e){toast('No se pudo descargar; usa «Copiar copia»')}}else toast('Aquí no se puede descargar; usa «Copiar copia»')}
  if(a==='copy'){try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Copia copiada: pégala en una nota')}catch(e){toast('No se pudo copiar')}}
 });
