@@ -205,7 +205,10 @@ const DEFAULT_HOTELS=[
  {id:'abascal',name:'NH Abascal',addr:'José Abascal 47',color:'#c20a42',tipo:'Fija discontinua (su contrato)',rate:sum(D4),desglose:D4,vacDia:67.555,conf:true,centro:'18'},
  {id:'habana',name:'NH Habana',addr:'Paseo de la Habana 73',color:'#ff7a45',tipo:'La llaman de extra',rate:sum(D4),desglose:D4,vacDia:0,conf:true,centro:'73'},
  {id:'manzanares',name:'NH Manzanares',addr:'Paseo Virgen del Puerto 57',color:'#22a5a3',tipo:'La llaman de extra',rate:sum(D4),desglose:D4,vacDia:0,conf:true,centro:'371'},
- {id:'bbva',name:'NH BBVA',addr:'P.º Conde de los Gaitanes 45-51',color:'#5c96dc',tipo:'La llaman de extra',rate:sum(DG),desglose:DG,vacDia:0,conf:true,centro:'489'}];
+ {id:'bbva',name:'NH BBVA',addr:'P.º Conde de los Gaitanes 45-51',color:'#5c96dc',tipo:'La llaman de extra',rate:sum(DG),desglose:DG,vacDia:0,conf:true,centro:'489'},
+ {id:'tepa',name:'NH Palacio de Tepa',addr:'San Sebastián 2',color:'#9b59b6',tipo:'La llaman de extra',rate:sum(D4),desglose:D4,vacDia:0,conf:false,centro:''},
+ {id:'tablas',name:'NH Las Tablas',addr:'Avenida de Burgos 131',color:'#2e9e5b',tipo:'La llaman de extra',rate:sum(D4),desglose:D4,vacDia:0,conf:false,centro:''},
+ {id:'colon',name:'NH Colón',addr:'Marqués de Zurgena 4',color:'#d4a017',tipo:'La llaman de extra',rate:sum(D4),desglose:D4,vacDia:0,conf:false,centro:''}];
 const TIPOS={trabajo:'Trabajo',vacaciones:'Vacaciones',asunto:'Asunto propio',baja:'Baja médica',permiso:'Permiso retribuido'};
 const KEY='misHorasNH.v1';
 let S={v:2,updated:0,hotels:DEFAULT_HOTELS,entries:[],nominas:[],active:null,irpf:2,ss:6.5};
@@ -227,7 +230,7 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 function migrate(o){if(!o||!o.v)return o;if(o.hotels)o.hotels.forEach(h=>{const d=DEFAULT_HOTELS.find(x=>x.id===h.id);if(d)h.color=d.color});if(o.v<2){const g=o.hotels.find(h=>h.id==='gaitanes');
   o.entries.forEach(e=>{if(e.hotel==='gaitanes')e.hotel='bbva'});o.nominas.forEach(n=>{if(n.hotel==='gaitanes')n.hotel='bbva'});
   const keep=Object.fromEntries(o.hotels.map(h=>[h.id,h]));o.hotels=DEFAULT_HOTELS.map(d=>({...d,name:keep[d.id]&&d.id!=='bbva'?keep[d.id].name:d.name}));
-  if(g&&g.rate&&g.conf)o.hotels.find(h=>h.id==='bbva').rate=g.rate;o.v=2}return o}
+  if(g&&g.rate&&g.conf)o.hotels.find(h=>h.id==='bbva').rate=g.rate;o.v=2}if(o.hotels)DEFAULT_HOTELS.forEach(d=>{if(!o.hotels.some(h=>h.id===d.id))o.hotels.push({...d})});return o}
 try{const r=localStorage.getItem(KEY);if(r){const o=migrate(JSON.parse(r));if(o&&o.v){S=o;localStorage.setItem(KEY,JSON.stringify(S))}}}catch(e){}
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushDb()}
 async function pushDb(){if(!docRef)return;if(saving){pending=true;return}saving=true;
@@ -708,7 +711,7 @@ render();
 </script>
 <div id="mhupd" hidden style="position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:60;background:linear-gradient(135deg,#c20a42,#a50630);color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.45);font:15px/1.4 Figtree,system-ui,sans-serif"><b style="font-size:16px">Hay una actualización</b><div id="mhupdn" style="opacity:.9;margin:4px 0 10px"></div><div style="display:flex;gap:8px"><button id="mhupdok" style="flex:1;min-height:44px;border-radius:12px;border:0;background:#fff;color:#a50630;font-weight:700;font-size:16px">Actualizar</button><button id="mhupdx" style="min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-weight:600;padding:0 16px">Luego</button></div></div>
 <script>
-window.MH_VERSION=2;
+window.MH_VERSION=3;
 window.mhUpdate=function(v,notas){var b=document.getElementById('mhupd');document.getElementById('mhupdn').textContent=(notas?notas+' ':'')+'Versión '+v+'. Tus datos no se tocan.';b.hidden=false;
  document.getElementById('mhupdok').onclick=function(){this.textContent='Actualizando…';this.disabled=true;window.AndroidApp&&AndroidApp.actualizar()};
  document.getElementById('mhupdx').onclick=function(){b.hidden=true}};
