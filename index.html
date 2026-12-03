@@ -12,7 +12,7 @@
    PICTURE: el fichaje del día (o el cuadrante del mes) ocupa la primera pantalla
    COLOUR and TYPE: ciruela profundo + arena, acento coral; un color fijo por hotel; Outfit + Figtree
    LAYOUT: una columna para el móvil, barra de pestañas abajo, tarjetas a todo lo ancho */
-:root{color-scheme:light dark;
+:root{color-scheme:dark;
 --bg:light-dark(#f6eff1,#211b1d);--card:light-dark(#ffffff,#2d2427);--ink:light-dark(#241a1d,#f4f0f1);--mute:light-dark(#75666b,#a3979b);
 --line:light-dark(#eadbe0,#43363a);--plum:light-dark(#a50630,#ff5a84);--plumbg:#271f22;--sand:light-dark(#f6e3e8,#3a2e32);
 --coral:light-dark(#c20a42,#ff5a84);--ok:light-dark(#23804a,#4cc16f);--warn:light-dark(#a8620c,#e8a640);--bad:light-dark(#b3102f,#ff6b81);
@@ -711,7 +711,7 @@ render();
 </script>
 <div id="mhupd" hidden style="position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:60;background:linear-gradient(135deg,#c20a42,#a50630);color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.45);font:15px/1.4 Figtree,system-ui,sans-serif"><b style="font-size:16px">Hay una actualización</b><div id="mhupdn" style="opacity:.9;margin:4px 0 10px"></div><div style="display:flex;gap:8px"><button id="mhupdok" style="flex:1;min-height:44px;border-radius:12px;border:0;background:#fff;color:#a50630;font-weight:700;font-size:16px">Actualizar</button><button id="mhupdx" style="min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-weight:600;padding:0 16px">Luego</button></div></div>
 <script>
-window.MH_VERSION=3;
+window.MH_VERSION=4;
 window.mhUpdate=function(v,notas){var b=document.getElementById('mhupd');document.getElementById('mhupdn').textContent=(notas?notas+' ':'')+'Versión '+v+'. Tus datos no se tocan.';b.hidden=false;
  document.getElementById('mhupdok').onclick=function(){this.textContent='Actualizando…';this.disabled=true;window.AndroidApp&&AndroidApp.actualizar()};
  document.getElementById('mhupdx').onclick=function(){b.hidden=true}};
