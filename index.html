@@ -232,7 +232,11 @@ function migrate(o){if(!o||!o.v)return o;if(o.hotels)o.hotels.forEach(h=>{const 
   const keep=Object.fromEntries(o.hotels.map(h=>[h.id,h]));o.hotels=DEFAULT_HOTELS.map(d=>({...d,name:keep[d.id]&&d.id!=='bbva'?keep[d.id].name:d.name}));
   if(g&&g.rate&&g.conf)o.hotels.find(h=>h.id==='bbva').rate=g.rate;o.v=2}if(o.hotels)DEFAULT_HOTELS.forEach(d=>{if(!o.hotels.some(h=>h.id===d.id))o.hotels.push({...d})});return o}
 try{const r=localStorage.getItem(KEY);if(r){const o=migrate(JSON.parse(r));if(o&&o.v){S=o;localStorage.setItem(KEY,JSON.stringify(S))}}}catch(e){}
-function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushDb()}
+let _cp=null;function copiaMovil(){if(!(window.AndroidApp&&AndroidApp.guardarCopia))return;clearTimeout(_cp);_cp=setTimeout(()=>{try{if(S.entries.length||S.nominas.length)AndroidApp.guardarCopia(JSON.stringify(S))}catch(e){}},1500)}
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushDb();copiaMovil()}
+async function restaurarDe(f){try{const o=JSON.parse(await f.text());if(!o.v||!Array.isArray(o.entries))throw 0;S=migrate(o);S.noCopiaAviso=1;save();toast('Copia restaurada: '+S.entries.length+' apuntes');render()}catch(e){toast('Ese archivo no es una copia válida')}}
+function copiaBanner(){if(!(window.AndroidApp&&AndroidApp.guardarCopia)||S.entries.length||S.nominas.length||S.noCopiaAviso)return '';return `<section class="card lift" style="border-color:#ff5a84"><h2>¿Tenías horas apuntadas?</h2><p class="muted">La app guarda sola una copia en la carpeta <b>Descargas › MisHorasNH</b> del móvil. Si se reinstaló la app, elige ese archivo (copia-mis-horas.json) y vuelve todo.</p><div class="row"><button class="pri sp" data-act="rcpgo">Recuperar copia</button><input type="file" id="rcp" accept=".json,application/json,text/plain,*/*" hidden><button class="ghost" data-act="nocopia">Empezar de cero</button></div></section>`}
+
 async function pushDb(){if(!docRef)return;if(saving){pending=true;return}saving=true;
  try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){console.log('db',e)}
  saving=false;if(pending){pending=false;pushDb()}}
@@ -295,7 +299,7 @@ function vHoy(){
  const qh=S.hotels.map(h=>`<button class="chip" style="--c:${esc(h.color)}" aria-pressed="${quick.hotel===h.id}" data-q="hotel" data-v="${esc(h.id)}"><svg class="hm s" aria-hidden="true"><use href="#nhm"/></svg><span class="dot"></span> ${esc(h.name.replace(/^NH |^Hotel /,''))}</button>`).join('');
  const qn=[4,6,8,9].map(n=>`<button class="chip" aria-pressed="${quick.hours===n}" data-q="hours" data-v="${n}">${n} h</button>`).join('');
  const m=hotelSummary(monthEntries(d.getFullYear(),d.getMonth()));
- $('#app').innerHTML=top+`<section class="card"><h3>Apunte rápido</h3><p class="muted small">Para apuntar un día entero de golpe o uno que se te pasó.</p>
+ $('#app').innerHTML=copiaBanner()+top+`<section class="card"><h3>Apunte rápido</h3><p class="muted small">Para apuntar un día entero de golpe o uno que se te pasó.</p>
  <label for="qd">Día</label><input type="date" id="qd" value="${esc(quick.date)}">
  <label>Hotel</label><div class="chips">${qh}</div><p class="status s-info small" id="qsum">${qsumHtml()}</p>
  <label for="qt">Qué fue</label><select id="qt">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}" ${quick.tipo===k?'selected':''}>${v}</option>`).join('')}</select>
@@ -432,7 +436,11 @@ function vAju(){setHead('Ajustes','Hoteles, precios y copia de seguridad');
  <p class="muted small" style="margin-top:16px">${S.entries.length} apuntes · ${S.nominas.length} nóminas guardadas. · Versión de la app: ${window.AndroidApp&&AndroidApp.version?AndroidApp.version():(window.MH_VERSION||1)}</p></section>`;
  document.querySelectorAll('[data-hf]').forEach(i=>i.onchange=()=>{const h=H(i.dataset.id);if(i.dataset.hf==='rate'){h.rate=+i.value||0}else h.name=i.value.trim()||h.name;save();toast('Guardado')});
  document.querySelectorAll('[data-pf]').forEach(i=>i.onchange=()=>{P()[i.dataset.pf]=i.value.trim();save();toast('Guardado');render()});$('#antig').onchange=e=>{S.antig=e.target.value||'';save();toast('Guardado')};$('#hcon').onchange=e=>{S.horasContrato=+e.target.value||0;save();toast('Guardado')};$('#ss').onchange=e=>{S.ss=+e.target.value||0;save()};$('#irpf').onchange=e=>{S.irpf=+e.target.value||0;save()};
- $('#imp').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o.v||!Array.isArray(o.entries))throw 0;S=migrate(o);save();toast('Copia restaurada');render()}catch(e){toast('Ese archivo no es una copia válida')}}}
+ $('#imp').onchange=async ev=>{const f=ev.target.files[0];if(f)restaurarDe(f)}}
+document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='rcp'&&ev.target.files[0])restaurarDe(ev.target.files[0])});
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-act="nocopia"]');if(b){S.noCopiaAviso=1;save();render()}},true);
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-act="rcpgo"]');if(b){const i=document.getElementById('rcp');if(i)i.click()}},true);
+setTimeout(copiaMovil,3000);
 
 /* ---------- Convenio (como en Hojas de Trabajo) y Cuadrante del personal ---------- */
 const CONV_HTML=window.CONV_HTML||'',CONV_TOC=window.CONV_TOC||[];
@@ -711,7 +719,7 @@ render();
 </script>
 <div id="mhupd" hidden style="position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:60;background:linear-gradient(135deg,#c20a42,#a50630);color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.45);font:15px/1.4 Figtree,system-ui,sans-serif"><b style="font-size:16px">Hay una actualización</b><div id="mhupdn" style="opacity:.9;margin:4px 0 10px"></div><div style="display:flex;gap:8px"><button id="mhupdok" style="flex:1;min-height:44px;border-radius:12px;border:0;background:#fff;color:#a50630;font-weight:700;font-size:16px">Actualizar</button><button id="mhupdx" style="min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-weight:600;padding:0 16px">Luego</button></div></div>
 <script>
-window.MH_VERSION=5;
+window.MH_VERSION=6;
 window.mhUpdate=function(v,notas){var b=document.getElementById('mhupd');document.getElementById('mhupdn').textContent=(notas?notas+' ':'')+'Versión '+v+'. Tus datos no se tocan.';b.hidden=false;
  document.getElementById('mhupdok').onclick=function(){this.textContent='Actualizando…';this.disabled=true;window.AndroidApp&&AndroidApp.actualizar()};
  document.getElementById('mhupdx').onclick=function(){b.hidden=true}};
