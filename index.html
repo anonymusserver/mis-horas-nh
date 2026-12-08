@@ -209,7 +209,7 @@ const DEFAULT_HOTELS=[
  {id:'tepa',name:'NH Palacio de Tepa',addr:'San Sebastián 2',color:'#9b59b6',tipo:'La llaman de extra',rate:sum(D4),desglose:D4,vacDia:0,conf:false,centro:''},
  {id:'tablas',name:'NH Las Tablas',addr:'Avenida de Burgos 131',color:'#2e9e5b',tipo:'La llaman de extra',rate:sum(D4),desglose:D4,vacDia:0,conf:false,centro:''},
  {id:'colon',name:'NH Colón',addr:'Marqués de Zurgena 4',color:'#d4a017',tipo:'La llaman de extra',rate:sum(D4),desglose:D4,vacDia:0,conf:false,centro:''}];
-const TIPOS={trabajo:'Trabajo',vacaciones:'Vacaciones',asunto:'Asunto propio',baja:'Baja médica',permiso:'Permiso retribuido'};
+const TIPOS={trabajo:'Trabajo',libranza:'Libranza (día libre)',sinllamada:'Sin llamamiento (no la llaman)',vacaciones:'Vacaciones',asunto:'Asunto propio',baja:'Baja médica',permiso:'Permiso retribuido'};
 const KEY='misHorasNH.v1';
 let S={v:2,updated:0,hotels:DEFAULT_HOTELS,entries:[],nominas:[],active:null,irpf:2,ss:6.5};
 let db=null,docRef=null,dl=null,saving=false,pending=false,synced=null;
@@ -317,7 +317,7 @@ function vMes(){
  for(let i=0;i<first;i++)cells+='<div class="day empty"></div>';
  for(let d=1;d<=n;d++){const ds=`${y}-${z(m+1)}-${z(d)}`;const es=list.filter(e=>e.date===ds);const w=es.filter(e=>e.tipo==='trabajo').reduce((s,e)=>s+e.hours,0);
   const other=es.find(e=>e.tipo!=='trabajo');
-  cells+=`<button class="day ${FESTIVOS[ds]?'fest':''} ${ds===today()?'today':''}" data-act="day" data-d="${ds}" aria-label="${d} ${MESES[m]}"><span class="n">${d}</span><span class="bars">${es.map(e=>`<i style="--c:${esc(H(e.hotel).color)}"></i>`).join('')}</span><span class="hrs">${w?hrs(w):other?({vacaciones:'Vac.',asunto:'A.P.',baja:'Baja',permiso:'Perm.'})[other.tipo]:''}</span></button>`}
+  cells+=`<button class="day ${FESTIVOS[ds]?'fest':''} ${ds===today()?'today':''}" data-act="day" data-d="${ds}" aria-label="${d} ${MESES[m]}"><span class="n">${d}</span><span class="bars">${es.map(e=>`<i style="--c:${esc(H(e.hotel).color)}"></i>`).join('')}</span><span class="hrs">${w?hrs(w):other?({vacaciones:'Vac.',asunto:'A.P.',baja:'Baja',permiso:'Perm.',libranza:'Libre',sinllamada:'Sin llam.'})[other.tipo]:''}</span></button>`}
  const yr=String(y);const ye=S.entries.filter(e=>e.date.startsWith(yr));
  const asun=ye.filter(e=>e.tipo==='asunto').length,vac=ye.filter(e=>e.tipo==='vacaciones').length,fest=new Set(ye.filter(e=>e.tipo==='trabajo'&&FESTIVOS[e.date]).map(e=>e.date)).size;
  const rows=hotelSummary(list);const cobr=S.nominas.filter(x=>x.hasta.startsWith(`${y}-${z(m+1)}`));
@@ -575,7 +575,7 @@ function dlgRap(){const d=docCq(),m=cqMes;
  <div class="row" style="margin-top:12px"><button class="pri sp" data-cq="rapok">Rellenar</button><button data-act="close">Cancelar</button></div>`)}
 function pasarRegistro(){const d=docCq(),t0=today();let n=0;
  for(const [k,v] of Object.entries(d.t)){const f=k.slice(0,10),hid=k.slice(11);if(!f.startsWith(cqMes)||f>t0)continue;const tp=tipoCq(d,v);if(!tp)continue;
-  const map={V:'vacaciones',AP:'asunto',B:'baja'};let e=null;const hh=horasTipo(tp);
+  const map={V:'vacaciones',AP:'asunto',B:'baja',L:'libranza'};let e=null;const hh=horasTipo(tp);
   if(hh){const m=String(tp.h||'').match(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/);e={tipo:'trabajo',hours:hh,start:m?m[1].padStart(5,'0'):'',end:m?m[2].padStart(5,'0'):''}}else if(map[v])e={tipo:map[v],hours:0};
   if(!e)continue;if(S.entries.some(x=>x.date===f&&x.hotel===hid&&x.tipo===e.tipo))continue;S.entries.push({id:uid(),date:f,hotel:hid,...e});n++}
  save();toast(n?`${n} día(s) pasados a tus horas`:'No había días nuevos que pasar')}
@@ -719,7 +719,7 @@ render();
 </script>
 <div id="mhupd" hidden style="position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:60;background:linear-gradient(135deg,#c20a42,#a50630);color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.45);font:15px/1.4 Figtree,system-ui,sans-serif"><b style="font-size:16px">Hay una actualización</b><div id="mhupdn" style="opacity:.9;margin:4px 0 10px"></div><div style="display:flex;gap:8px"><button id="mhupdok" style="flex:1;min-height:44px;border-radius:12px;border:0;background:#fff;color:#a50630;font-weight:700;font-size:16px">Actualizar</button><button id="mhupdx" style="min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-weight:600;padding:0 16px">Luego</button></div></div>
 <script>
-window.MH_VERSION=6;
+window.MH_VERSION=7;
 window.mhUpdate=function(v,notas){var b=document.getElementById('mhupd');document.getElementById('mhupdn').textContent=(notas?notas+' ':'')+'Versión '+v+'. Tus datos no se tocan.';b.hidden=false;
  document.getElementById('mhupdok').onclick=function(){this.textContent='Actualizando…';this.disabled=true;window.AndroidApp&&AndroidApp.actualizar()};
  document.getElementById('mhupdx').onclick=function(){b.hidden=true}};
