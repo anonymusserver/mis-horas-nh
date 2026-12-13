@@ -208,7 +208,8 @@ const DEFAULT_HOTELS=[
  {id:'bbva',name:'NH BBVA',addr:'P.º Conde de los Gaitanes 45-51',color:'#5c96dc',tipo:'La llaman de extra',rate:sum(DG),desglose:DG,vacDia:0,conf:true,centro:'489'},
  {id:'tepa',name:'NH Palacio de Tepa',addr:'San Sebastián 2',color:'#9b59b6',tipo:'La llaman de extra',rate:sum(D4),desglose:D4,vacDia:0,conf:false,centro:''},
  {id:'tablas',name:'NH Las Tablas',addr:'Avenida de Burgos 131',color:'#2e9e5b',tipo:'La llaman de extra',rate:sum(D4),desglose:D4,vacDia:0,conf:false,centro:''},
- {id:'colon',name:'NH Colón',addr:'Marqués de Zurgena 4',color:'#d4a017',tipo:'La llaman de extra',rate:sum(D4),desglose:D4,vacDia:0,conf:false,centro:''}];
+ {id:'colon',name:'NH Colón',addr:'Marqués de Zurgena 4',color:'#d4a017',tipo:'La llaman de extra',rate:sum(D4),desglose:D4,vacDia:0,conf:false,centro:''},
+ {id:'nacional',name:'NH Nacional',addr:'Paseo del Prado 48',color:'#8b5e3c',tipo:'La llaman de extra',rate:sum(D4),desglose:D4,vacDia:0,conf:false,centro:''}];
 const TIPOS={trabajo:'Trabajo',libranza:'Libranza (día libre)',sinllamada:'Sin llamamiento (no la llaman)',vacaciones:'Vacaciones',asunto:'Asunto propio',baja:'Baja médica',permiso:'Permiso retribuido'};
 const KEY='misHorasNH.v1';
 let S={v:2,updated:0,hotels:DEFAULT_HOTELS,entries:[],nominas:[],active:null,irpf:2,ss:6.5};
@@ -719,7 +720,7 @@ render();
 </script>
 <div id="mhupd" hidden style="position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:60;background:linear-gradient(135deg,#c20a42,#a50630);color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.45);font:15px/1.4 Figtree,system-ui,sans-serif"><b style="font-size:16px">Hay una actualización</b><div id="mhupdn" style="opacity:.9;margin:4px 0 10px"></div><div style="display:flex;gap:8px"><button id="mhupdok" style="flex:1;min-height:44px;border-radius:12px;border:0;background:#fff;color:#a50630;font-weight:700;font-size:16px">Actualizar</button><button id="mhupdx" style="min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-weight:600;padding:0 16px">Luego</button></div></div>
 <script>
-window.MH_VERSION=7;
+window.MH_VERSION=8;
 window.mhUpdate=function(v,notas){var b=document.getElementById('mhupd');document.getElementById('mhupdn').textContent=(notas?notas+' ':'')+'Versión '+v+'. Tus datos no se tocan.';b.hidden=false;
  document.getElementById('mhupdok').onclick=function(){this.textContent='Actualizando…';this.disabled=true;window.AndroidApp&&AndroidApp.actualizar()};
  document.getElementById('mhupdx').onclick=function(){b.hidden=true}};
